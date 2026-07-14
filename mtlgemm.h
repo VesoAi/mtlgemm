@@ -1,16 +1,9 @@
-/* mtlgemm — quantized GEMM on Apple GPU Neural Accelerators (Metal 4 tensor ops).
+/* mtlgemm — quantized GEMM on the Apple GPU Neural Accelerators.
  *
- * The missing int8 matmul primitive for Apple silicon: runtime-compiled (no
- * Xcode, no metallib), zero dependencies, C API. Weights stay int8 until the
- * last moment — dequantized tile-by-tile in threadgroup memory and fed to
- * mpp::tensor_ops::matmul2d on the M5's neural accelerators.
- *
- * Measured (M5, 10-core GPU, macOS 26.5):
- *   f16 GEMM                ~2.3 TFLOP/s
- *   int8 dequant-in-kernel  ~1.0-1.4 TFLOP/s   (vs ~0.1 TFLOP/s CPU NEON)
- *
- * Constraints (v0): M,N multiples of 32; K multiple of 64; all pointers must
- * come from mg_alloc() (unified memory, zero-copy CPU<->GPU).
+ * Metal 4 tensor ops (mpp::tensor_ops::matmul2d), compiled at runtime.
+ * int8 weights are dequantized tile-by-tile in threadgroup memory inside the
+ * kernel. All buffers are unified memory; see README for constraints and
+ * measured throughput.
  */
 #ifndef MTLGEMM_H
 #define MTLGEMM_H

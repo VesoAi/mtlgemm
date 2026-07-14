@@ -1,16 +1,11 @@
-/* mtlgemm.mm — implementation. See mtlgemm.h.
+/* mtlgemm.mm — implementation. See mtlgemm.h and README.md.
  *
- * Extracted from the colibri M5-port fusion work (om_metal.mm). The three
- * undocumented traps this file encodes:
- *  1. matmul2d_descriptor takes per-THREADGROUP tile sizes (e.g. 32,32) with
- *     K = dynamic_length_v<int> or a static K-chunk — passing whole-GEMM shapes
- *     produces a misleading "Unsupported type" static_assert.
- *  2. Operand dtypes must be identical. Staging tiles through threadgroup
- *     memory (dequant/convert there) makes the operand types uniform by
- *     construction — immune to the bf16/half mismatch class of failures
- *     (llama.cpp #17986, ollama #15862).
- *  3. Runtime compilation works: macOS 26.x ships the MPP headers to the
- *     runtime shader compiler. No Xcode, no metallib needed.
+ * matmul2d notes, in brief (details in README):
+ *  1. The descriptor takes threadgroup TILE sizes, not the GEMM shape.
+ *  2. Operand element types must match; tiles are staged through threadgroup
+ *     memory, which also performs the dequantization.
+ *  3. The MPP headers are available to the runtime shader compiler on
+ *     macOS 26.x; no build-time Metal dependency.
  */
 #import <Metal/Metal.h>
 #import <Foundation/Foundation.h>
